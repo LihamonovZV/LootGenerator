@@ -1,0 +1,266 @@
+﻿<Window x:Class="LootGenerator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Генератор лута" Height="700" Width="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="#0f0f0f" Foreground="#e0e0e0">
+
+    <Window.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="#1a1a1a"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="BorderBrush" Value="#333"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <Style x:Key="GreenButton" TargetType="Button">
+            <Setter Property="Background" Value="#10b981"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style x:Key="GrayButton" TargetType="Button" BasedOn="{StaticResource GreenButton}">
+            <Setter Property="Background" Value="#333"/>
+        </Style>
+
+        <Style x:Key="TextBoxStyle" TargetType="TextBox">
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0,5,0,10"/>
+        </Style>
+
+        <Style x:Key="ComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="0,5,0,10"/>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Padding" Value="5"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DataGridStyle" TargetType="DataGrid">
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <TabControl Background="Gray"          BorderThickness="0">
+
+            <!-- Вкладка 1: Симуляция -->
+            <TabItem Header="🎲 Симуляция" Foreground="#10b981">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="300"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Левая панель -->
+                    <Border Style="{StaticResource Card}" Grid.Column="0">
+                        <StackPanel>
+                            <TextBlock Text="Настройки симуляции" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+
+                            <TextBlock Text="Выберите моба:"/>
+                            <ComboBox x:Name="cbMobs" Style="{StaticResource ComboBoxStyle}" DisplayMemberPath="Name"/>
+
+                            <TextBlock Text="Количество попыток:"/>
+                            <TextBox x:Name="txtAttempts" Style="{StaticResource TextBoxStyle}" Text="1000"/>
+
+                            <CheckBox x:Name="chkPseudoRandom" Content="Псевдорандом" Foreground="#ccc" Margin="0,10"/>
+
+                            <Button Content="Запустить симуляцию" 
+                                    Style="{StaticResource GreenButton}" 
+                                    Click="btnRunSimulation_Click"/>
+
+                            <Button Content="Очистить" 
+                                    Style="{StaticResource GrayButton}" 
+                                    Click="btnClear_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Правая панель -->
+                    <Border Style="{StaticResource Card}" Grid.Column="1" Margin="5">
+                        <StackPanel>
+                            <TextBlock Text="Лут выбранного моба" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <DataGrid x:Name="dgMobLoot" Style="{StaticResource DataGridStyle}" Height="150" />
+
+                            <TextBlock Text="Результаты симуляции" FontSize="16" FontWeight="Bold" Margin="0,20,0,10"/>
+                            <ScrollViewer Height="300">
+                                <TextBlock x:Name="txtResults" Foreground="#ccc" TextWrapping="Wrap"/>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Вкладка 2: Мобы -->
+            <TabItem Header="👹 Мобы" Foreground="#10b981">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="300"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Список мобов -->
+                    <Border Style="{StaticResource Card}" Grid.Column="0">
+                        <StackPanel>
+                            <TextBlock Text="Список мобов" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <DataGrid x:Name="dgMobs" Style="{StaticResource DataGridStyle}" Height="400"
+                                      AutoGenerateColumns="False" 
+                                      SelectionChanged="dgMobs_SelectionChanged">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                                    <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="2*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Управление -->
+                    <Border Style="{StaticResource Card}" Grid.Column="1">
+                        <StackPanel>
+                            <TextBlock Text="Управление мобами" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+
+                            <TextBlock Text="Название:"/>
+                            <TextBox x:Name="txtMobName" Style="{StaticResource TextBoxStyle}"/>
+
+                            <TextBlock Text="Описание:"/>
+                            <TextBox x:Name="txtMobDesc" Style="{StaticResource TextBoxStyle}" Height="60"/>
+
+                            <Button Content="Добавить" 
+                                    Style="{StaticResource GreenButton}" 
+                                    Click="btnAddMob_Click"/>
+
+                            <Button Content="Обновить" 
+                                    Style="{StaticResource GrayButton}" 
+                                    Click="btnUpdateMob_Click"/>
+
+                            <Button Content="Удалить" 
+                                    Style="{StaticResource GrayButton}" 
+                                    Click="btnDeleteMob_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Вкладка 3: Предметы -->
+            <TabItem Header="🎒 Предметы" Foreground="#10b981">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="300"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Список предметов -->
+                    <Border Style="{StaticResource Card}" Grid.Column="0">
+                        <StackPanel>
+                            <TextBlock Text="Список предметов" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <DataGrid x:Name="dgItems" Style="{StaticResource DataGridStyle}" Height="400"
+                                      AutoGenerateColumns="False" 
+                                      SelectionChanged="dgItems_SelectionChanged">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                                    <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="Редкость" Binding="{Binding Rarity}" Width="150"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Управление -->
+                    <Border Style="{StaticResource Card}" Grid.Column="1">
+                        <StackPanel>
+                            <TextBlock Text="Управление предметами" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+
+                            <TextBlock Text="Название:"/>
+                            <TextBox x:Name="txtItemName" Style="{StaticResource TextBoxStyle}"/>
+
+                            <TextBlock Text="Редкость:"/>
+                            <ComboBox x:Name="cbRarity" Style="{StaticResource ComboBoxStyle}">
+                                <ComboBoxItem Content="Обычный"/>
+                                <ComboBoxItem Content="Редкий"/>
+                                <ComboBoxItem Content="Эпический"/>
+                                <ComboBoxItem Content="Легендарный"/>
+                            </ComboBox>
+
+                            <Button Content="Добавить" 
+                                    Style="{StaticResource GreenButton}" 
+                                    Click="btnAddItem_Click"/>
+
+                            <Button Content="Обновить" 
+                                    Style="{StaticResource GrayButton}" 
+                                    Click="btnUpdateItem_Click"/>
+
+                            <Button Content="Удалить" 
+                                    Style="{StaticResource GrayButton}" 
+                                    Click="btnDeleteItem_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Вкладка 4: Дроп -->
+            <TabItem Header="📋 Дроп" Foreground="#10b981">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="300"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Список дропа -->
+                    <Border Style="{StaticResource Card}" Grid.Column="0">
+                        <StackPanel>
+                            <TextBlock Text="Таблица дропа" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <DataGrid x:Name="dgDrops" Style="{StaticResource DataGridStyle}" Height="400"
+                                      AutoGenerateColumns="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Моб" Binding="{Binding MobName}" Width="*"/>
+                                    <DataGridTextColumn Header="Предмет" Binding="{Binding ItemName}" Width="*"/>
+                                    <DataGridTextColumn Header="Шанс" Binding="{Binding Chance, StringFormat={}{0:F2}%}" Width="100"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Управление -->
+                    <Border Style="{StaticResource Card}" Grid.Column="1">
+                        <StackPanel>
+                            <TextBlock Text="Добавить дроп" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+
+                            <TextBlock Text="Моб:"/>
+                            <ComboBox x:Name="cbDropMob" Style="{StaticResource ComboBoxStyle}" DisplayMemberPath="Name"/>
+
+                            <TextBlock Text="Предмет:"/>
+                            <ComboBox x:Name="cbDropItem" Style="{StaticResource ComboBoxStyle}" DisplayMemberPath="Name"/>
+
+                            <TextBlock Text="Шанс (%):"/>
+                            <TextBox x:Name="txtDropChance" Style="{StaticResource TextBoxStyle}" Text="10"/>
+
+                            <Button Content="Добавить" 
+                                    Style="{StaticResource GreenButton}" 
+                                    Click="btnAddDrop_Click"/>
+
+                            <Button Content="Удалить" 
+                                    Style="{StaticResource GrayButton}" 
+                                    Click="btnDeleteDrop_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+    </Grid>
+</Window>
